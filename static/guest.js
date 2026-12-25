@@ -179,6 +179,8 @@
 
   // ============================================================ TICKET (대기표)
   let audioCtx = null;
+  let chimeAudio = null;
+  let audioUnlocked = false;
   let wakeLock = null;
   let pollTimer = null;
   let tickTimer = null;
@@ -414,39 +416,92 @@
 
   // ------------------------------------------------------------ 알림 (소리·진동·브라우저 알림)
 
+  function getChimeAudio() {
+    if (chimeAudio) return chimeAudio;
+    try {
+      const a = new Audio('/static/chime.mp3');
+      a.preload = 'auto';
+      a.volume = 1.0;
+      a.playsInline = true;
+      chimeAudio = a;
+      return a;
+    } catch (e) {
+      return null;
+    }
+  }
+
   function ensureAudio() {
+    const a = getChimeAudio();
+    if (a) {
+      try {
+        a.currentTime = 0;
+        const p = a.play();
+        if (p && typeof p.then === 'function') {
+          return p.then(() => { audioUnlocked = true; return true; }).catch(() => ensureWebAudio());
+        }
+        audioUnlocked = true;
+        return Promise.resolve(true);
+      } catch (e) {}
+    }
+    return ensureWebAudio();
+  }
+
+  function ensureWebAudio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return Promise.resolve(false);
     if (!audioCtx) {
       try { audioCtx = new AC(); } catch (e) { return Promise.resolve(false); }
     }
-    if (audioCtx.state === 'running') return Promise.resolve(true);
+    if (audioCtx.state === 'running') {
+      audioUnlocked = true;
+      return Promise.resolve(true);
+    }
     try {
-      return audioCtx.resume().then(() => audioCtx.state === 'running').catch(() => false);
+      return audioCtx.resume().then(() => {
+        audioUnlocked = audioCtx.state === 'running';
+        return audioUnlocked;
+      }).catch(() => false);
     } catch (e) {
       return Promise.resolve(false);
     }
   }
 
   function playChime() {
+    const a = getChimeAudio();
+    if (a) {
+      try {
+        a.pause();
+        a.currentTime = 0;
+        a.volume = 1.0;
+        const p = a.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => { audioUnlocked = true; }).catch(() => playWebAudioChime());
+        }
+        return;
+      } catch (e) {}
+    }
+    playWebAudioChime();
+  }
+
+  function playWebAudioChime() {
     if (!audioCtx || audioCtx.state !== 'running') return;
     const ctx = audioCtx;
     const t0 = ctx.currentTime + 0.05;
-    const notes = [523.25, 659.25, 783.99, 1046.5]; // 도-미-솔-도 부드러운 차임
-    [0, 1.15].forEach((offset) => {
+    const notes = [659.25, 830.61, 987.77, 1318.51]; // E5-G#5-B5-E6 또렷한 카페 종소리
+    [0, 1.2].forEach((offset) => {
       notes.forEach((freq, i) => {
-        const start = t0 + offset + i * 0.15;
+        const start = t0 + offset + i * 0.14;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'sine';
+        osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, start);
         gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.2, start + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.85);
+        gain.gain.exponentialRampToValueAtTime(0.55, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.9);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(start);
-        osc.stop(start + 0.9);
+        osc.stop(start + 0.95);
       });
     });
   }
@@ -498,13 +553,12 @@
     storage.set(ALERT_KEY, '1');
     requestWakeLock();
 
-    // 오디오 잠금 해제는 사용자 탭과 같은 순간에 시작해야 iOS에서도 소리가 켜진다.
+    // 오디오 잠금 해제는 사용자 탭과 같은 순간에 MP3를 바로 재생해야 iOS에서도 확실히 들린다.
     const audioPromise = ensureAudio();
     if (cap.notify && Notification.permission === 'default') {
       try { await Notification.requestPermission(); } catch (e) {}
     }
-    const ready = await audioPromise;
-    if (ready) playChime();
+    await audioPromise;
     if (cap.vibrate) {
       try { navigator.vibrate(90); } catch (e) {}
     }
@@ -517,7 +571,7 @@
     const helpNode = $('alertHelp');
     if (!btn || !statusNode) return;
 
-    const audioReady = !!(audioCtx && audioCtx.state === 'running');
+    const audioReady = audioUnlocked || !!(audioCtx && audioCtx.state === 'running');
     const notifyText = !cap.notify
       ? (isIOS && !isStandalone ? '브라우저 알림은 홈 화면에 추가하면 켜져요' : '이 브라우저는 알림 미지원')
       : Notification.permission === 'granted'
