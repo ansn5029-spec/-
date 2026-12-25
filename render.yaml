@@ -1,0 +1,13 @@
+# Render Blueprint (New → Blueprint 로 이 저장소를 고르면 아래 설정이 자동으로 채워진다)
+services:
+  - type: web
+    name: toez-waiting
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 30
+    healthCheckPath: /healthz
+    envVars:
+      # 사장님 화면(/owner) 비밀번호. 배포할 때 화면에서 직접 입력한다.
+      - key: OWNER_PIN
+        sync: false

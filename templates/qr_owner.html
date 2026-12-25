@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#CFE2EB">
+<meta name="robots" content="noindex, nofollow">
+<title>토오즈 웨이팅 · 사장님 카운터 QR</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="page-qr page-qr-owner">
+
+<main class="qr-sheet">
+  <header class="qr-head">
+    <div class="qr-brand">TOEZ</div>
+    <div class="qr-sub">수원 행궁동 · 카페 토오즈</div>
+  </header>
+
+  <div class="qr-badge">사장님 전용</div>
+
+  <h1 class="qr-title">사장님<br>카운터 QR</h1>
+  <p class="qr-lead">찍으면 바로 <strong>사장님 관리 화면</strong>이 열려요.<br>카운터 PIN만 입력하면 대기열 관리 시작!</p>
+
+  <div class="qr-box">
+    <img class="qr-img" src="/api/qr.svg?size=720&amp;target=owner" alt="토오즈 사장님 카운터 QR 코드" width="720" height="720">
+  </div>
+  <div class="qr-url">{{ owner_display }}</div>
+
+  <ol class="qr-steps">
+    <li><span class="step-n">1</span><span>사장님 폰 카메라로 위 QR을 찍어요 → <strong>/owner</strong> 사장님 화면으로 바로 이동</span></li>
+    <li><span class="step-n">2</span><span>카운터 PIN을 입력하면 대기열 관리 화면이 열려요</span></li>
+    <li><span class="step-n">3</span><span>카운터 뒤에 붙여 두거나 사장님 폰에 저장해 두고, 필요할 때 바로 찍어요</span></li>
+  </ol>
+
+  <div class="qr-foot">
+    <span class="qr-chip">사장님 전용 · 손님에게 보여 주지 마세요</span>
+    <span class="qr-chip">PIN 로그인 필요</span>
+    <span class="qr-chip">도메인이 바뀌면 다시 인쇄</span>
+  </div>
+
+  <div class="qr-actions">
+    <button type="button" class="primary-btn qr-print-btn" id="printBtn">A4로 인쇄하기</button>
+    <button type="button" class="ghost-btn qr-print-btn" id="cardPrintBtn">작은 카드로 인쇄 (A5)</button>
+    <a class="text-btn" href="/qr">손님용 QR 안내판 보기 (/qr)</a>
+  </div>
+  <p class="qr-tip">카운터 뒤에 붙일 큰 안내판은 <strong>A4로 인쇄하기</strong>, 카운터 옆에 작게 붙일 카드는 <strong>작은 카드로 인쇄(A5)</strong>를 눌러 주세요. 이 페이지는 사장님 전용이에요 — 손님에게는 손님용 안내판(<a href="/qr">/qr</a>)을 보여 주세요.</p>
+</main>
+
+<script src="/static/qr-owner.js" defer></script>
+</body>
+</html>

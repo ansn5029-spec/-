@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.git/
+.env
+data/
+*.db
+*.db-*
+.DS_Store
+README.md

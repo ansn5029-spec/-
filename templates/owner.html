@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#CFE2EB">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<title>토오즈 웨이팅 · 사장님 카운터</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="page-owner" data-call-window="{{ call_window }}">
+
+<div class="wrap wrap-owner">
+  <header class="brand-bar">
+    <div class="brand-mark">
+      <div class="brand-title">TOEZ</div>
+      <span class="brand-sub">사장님 카운터</span>
+    </div>
+    <a class="privacy-pill link-pill" href="/qr" target="_blank" rel="noopener">QR 안내판 인쇄</a>
+  </header>
+
+  <!-- ============ 로그인 ============ -->
+  <main id="loginView" aria-label="사장님 로그인">
+    <div class="rail" aria-hidden="true"></div>
+    <div class="slip">
+      <h1 class="login-title">사장님 로그인</h1>
+      <p class="login-lead">카운터 PIN을 입력하면 대기열 관리 화면이 열려요.</p>
+      <form id="loginForm" autocomplete="off" novalidate>
+        <label class="sr-only" for="pinInput">카운터 PIN</label>
+        <input type="password" class="pin-input" id="pinInput" inputmode="numeric" maxlength="12"
+               placeholder="PIN" autocomplete="off" enterkeyhint="go">
+        <p class="field-error hidden" id="loginError" role="alert"></p>
+        <button type="submit" class="primary-btn" id="loginBtn">들어가기</button>
+      </form>
+      <div class="slip-perf" aria-hidden="true"></div>
+      <p class="privacy-note">
+        <span>PIN은 배포할 때 <code>OWNER_PIN</code> 환경변수로 바꿀 수 있어요. 기본값 1234는 배포 전에 꼭 바꿔 주세요. 5번 연속 틀리면 60초 동안 잠겨요.</span>
+      </p>
+    </div>
+  </main>
+
+  <!-- ============ 카운터 화면 ============ -->
+  <main id="dashView" class="hidden" aria-label="카운터 대기열 관리">
+    <div class="rail" aria-hidden="true"></div>
+    <div class="slip">
+      <div class="default-pin-banner hidden" id="defaultPinBanner" role="status">
+        기본 PIN(1234)을 쓰고 있어요. 실제 매장 배포 전에 OWNER_PIN을 꼭 바꿔 주세요.
+      </div>
+
+      <div class="status-row three">
+        <div class="stat">
+          <div class="stat-label">대기 중</div>
+          <div class="stat-val"><span id="oWaiting">0</span><span class="stat-unit">팀</span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">호출 중</div>
+          <div class="stat-val"><span id="oCalled">0</span><span class="stat-unit">팀</span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">오늘 입장</div>
+          <div class="stat-val"><span id="oSeated">0</span><span class="stat-unit">팀</span></div>
+        </div>
+      </div>
+
+      <div class="owner-controls">
+        <button type="button" class="toggle-btn" id="toggleOpenBtn">접수 중 · 누르면 마감</button>
+        <button type="button" class="ghost-btn" id="resetBtn">오늘 마감 · 번호 초기화</button>
+      </div>
+
+      <div class="confirm-bar hidden" id="resetConfirm">
+        <span id="resetConfirmText">남은 대기와 호출을 모두 정리하고 번호를 #01부터 다시 시작할까요?</span>
+        <div class="confirm-btns">
+          <button type="button" class="mini-btn" id="resetNo">아니오</button>
+          <button type="button" class="mini-btn solid" id="resetYes">초기화</button>
+        </div>
+      </div>
+
+      <div class="section-label queue-title">
+        <span>지금 줄</span>
+        <span class="section-hint" id="nextSeqHint">다음 번호 #01</span>
+      </div>
+      <ul class="queue-list" id="queueList"></ul>
+      <div class="empty-box hidden" id="queueEmpty">지금 대기 중인 팀이 없어요.</div>
+
+      <div class="slip-perf" aria-hidden="true"></div>
+
+      <div class="owner-footer">
+        <span class="owner-footer-title">최근 정리 내역 · 입장 / 패스 / 취소</span>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+      <div class="empty-box hidden" id="historyEmpty">아직 정리된 내역이 없어요.</div>
+
+      <div class="owner-foot-actions">
+        <a class="text-btn" href="/" target="_blank" rel="noopener">손님 화면 보기</a>
+        <button type="button" class="text-btn" id="logoutBtn">로그아웃</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="/static/owner.js" defer></script>
+</body>
+</html>

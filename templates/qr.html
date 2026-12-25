@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#CFE2EB">
+<meta name="robots" content="noindex, nofollow">
+<title>토오즈 웨이팅 · 매장 부착용 QR 안내판</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="page-qr">
+
+<main class="qr-sheet">
+  <header class="qr-head">
+    <div class="qr-brand">TOEZ</div>
+    <div class="qr-sub">수원 행궁동 · 카페 토오즈</div>
+  </header>
+
+  <h1 class="qr-title">번호 없이,<br>QR로 줄 서기</h1>
+  <p class="qr-lead">QR을 찍고 <strong>인원수</strong>와 <strong>호출 이름</strong>만 적으면 끝!<br>전화번호는 받지 않아요.</p>
+
+  <div class="qr-box">
+    <img class="qr-img" src="/api/qr.svg?size=720" alt="토오즈 웨이팅 접속 QR 코드" width="720" height="720">
+  </div>
+  <div class="qr-url">{{ host }}/</div>
+
+  <ol class="qr-steps">
+    <li><span class="step-n">1</span><span>휴대폰 카메라로 위 QR을 찍어요</span></li>
+    <li><span class="step-n">2</span><span>인원수와 호출 이름을 적고 대기표를 받아요</span></li>
+    <li><span class="step-n">3</span><span>차례가 되면 화면이 레몬색으로 반짝! <strong>5분 안에</strong> 카운터로 와 주세요</span></li>
+  </ol>
+
+  <div class="qr-foot">
+    <span class="qr-chip">개인정보 수집 0개</span>
+    <span class="qr-chip">호출 후 5분 미입장 시 자동 패스</span>
+    <span class="qr-chip">대기 중에는 화면을 켜 두세요</span>
+  </div>
+
+  <div class="qr-actions">
+    <button type="button" class="primary-btn qr-print-btn" id="printBtn">인쇄하기 (A4 권장)</button>
+    <a class="text-btn" href="/" target="_blank" rel="noopener">손님 화면 미리보기</a>
+  </div>
+  <p class="qr-tip">A5로 인쇄할 때는 인쇄 창에서 배율을 70%로 맞춰 주세요. 도메인이 바뀌면 이 페이지를 다시 인쇄하면 QR이 새 주소로 자동 생성돼요.</p>
+  <p class="qr-owner-link"><a class="text-btn" href="/qr-owner">사장님 전용 QR 보기 (/qr-owner)</a></p>
+</main>
+
+<script src="/static/qr.js" defer></script>
+</body>
+</html>
